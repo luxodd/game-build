@@ -316,3 +316,36 @@ def test_predicate_records_import_rewrites(tmp_path, rebuilt):
     assert r.returncode == 0, r.stderr
     pred = json.loads((tmp_path / "pred.json").read_text())
     assert len(pred["plugin"]["importRewrites"]) == 2 and pred["plugin"]["channel"] == "release"
+
+# ---- developer debug token (plugin 1.3.0-rc.3 keeps it in local UserSettings only)
+
+DESCRIPTOR = "Assets/Luxodd.Game/Resources/NetworkSettingsDescriptor.asset"
+
+def token_project(tmp_path, field_line):
+    p = tmp_path / "tok"
+    (p / "Assets/Luxodd.Game/Resources").mkdir(parents=True)
+    (p / DESCRIPTOR).write_text("MonoBehaviour:\n  <ServerAddress>k__BackingField: wss://x\n" + field_line + "\n")
+    return p
+
+@pytest.mark.parametrize("line", ["  <DeveloperDebugToken>k__BackingField: ", "  legacyDeveloperDebugToken: ''"])
+def test_empty_token_passes(tmp_path, line):
+    r = run("check_dev_token.py", token_project(tmp_path, line))
+    assert r.returncode == 0, r.stdout
+
+@pytest.mark.parametrize("line", ["  <DeveloperDebugToken>k__BackingField: SECRETVALUE1", "  legacyDeveloperDebugToken: SECRETVALUE1"])
+def test_set_token_fails_without_printing_it(tmp_path, line):
+    rep = tmp_path / "tok.json"
+    r = run("check_dev_token.py", token_project(tmp_path, line), "--report", rep)
+    assert r.returncode == 1 and DESCRIPTOR in r.stdout
+    assert "SECRETVALUE1" not in r.stdout + r.stderr + rep.read_text()
+
+def test_committed_local_settings_fail(tmp_path):
+    p = token_project(tmp_path, "  legacyDeveloperDebugToken: ")
+    (p / "UserSettings").mkdir(); (p / "UserSettings/LuxoddDeveloperSettings.json").write_text('{"DeveloperDebugToken":"x"}')
+    r = run("check_dev_token.py", p)
+    assert r.returncode == 1 and "UserSettings/LuxoddDeveloperSettings.json" in r.stdout
+
+def test_rc3_list_is_pinned_to_the_reviewed_commit():
+    m = json.load(open(os.path.join(os.path.dirname(__file__), "..", "plugin-manifests/unity/1.3.0-rc.3.json")))
+    assert m["channel"] == "preview" and m["source"]["commit"] == "df4e2980086bfc5c8113431d848ae5e4b6d80367"
+    assert len(m["files"]) == 624

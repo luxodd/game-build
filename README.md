@@ -45,6 +45,15 @@ deploy job should consume this workflow's signed artifact rather than build its 
   `1.3.0-preview.1` is pinned to `luxodd/unity-plugin-development@89042e9a` (2026-11-18), the
   commit the 1.3 integration branches carry. `main` has five later fix PRs under the same
   version string (9 plugin files differ), so the next preview needs its own version number.
+- **Release candidate.** `1.3.0-rc.3` is a preview-channel list pinned to
+  `luxodd/unity-plugin-development@df4e2980` (tag `v1.3.0-rc.3`, PR #17, 2026-11-25): 624 files,
+  16 added and 22 changed against `1.3.0-preview.1`, none removed. All 277 entries of the plugin's
+  own `plugin-manifest.json` match it. No RC package is published yet, so the list has no package
+  hash; the final 1.3.0 release gets a release list from its package.
+- **Developer token.** `tools/check_dev_token.py` runs before the build and fails if any asset
+  has a non-empty `DeveloperDebugToken` / `legacyDeveloperDebugToken`, or the checkout contains
+  `UserSettings/LuxoddDeveloperSettings.json`. It matches the plugin's own pre-build guard but
+  never rewrites files, and never prints the value.
 - **The signed predicate records which.** `plugin.channel` is `release` or `preview`, and
   `plugin.source` has the commit for a preview, so admin can show preview builds differently.
 - **Lists are never changed or removed.** A game built on an old list must keep verifying.

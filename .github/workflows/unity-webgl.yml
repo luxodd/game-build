@@ -26,7 +26,7 @@ on:
         type: string
         default: .
       plugin-version:
-        description: Official Unity plugin version (1.2.0) or preview (1.3.0-preview.1); must have a hash list in plugin-manifests/unity/.
+        description: Official Unity plugin version (1.2.0), preview (1.3.0-preview.1) or release candidate (1.3.0-rc.3); must have a hash list in plugin-manifests/unity/.
         type: string
         default: 1.2.0
       graphics:
@@ -102,7 +102,7 @@ jobs:
           case "${{ inputs.graphics }}" in webgl2|webgpu) ;; *) echo "::error::graphics must be webgl2 or webgpu"; exit 1;; esac
           case "${{ inputs.signing }}" in github|cosign) ;; *) echo "::error::signing must be github or cosign"; exit 1;; esac
           case "${{ inputs.unity }}" in gameci|local) ;; *) echo "::error::unity must be gameci or local"; exit 1;; esac
-          echo "$PLUGIN_VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-preview\.[0-9]+)?$' || { echo "::error::plugin-version must look like 1.2.0 or 1.3.0-preview.1"; exit 1; }
+          echo "$PLUGIN_VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-(preview|rc)\.[0-9]+)?$' || { echo "::error::plugin-version must look like 1.2.0, 1.3.0-preview.1 or 1.3.0-rc.3"; exit 1; }
 
       # The Unity image and Library need more disk than a hosted runner has free. Hosted only:
       # on a self-hosted machine this would delete real files.
@@ -178,6 +178,11 @@ jobs:
                   os.makedirs(os.path.dirname(os.path.join(out, rel)), exist_ok=True)
                   shutil.copy2(src, os.path.join(out, rel))
           PY
+
+      # Same rule as the plugin's own pre-build guard (1.3.0-rc.3): no developer token in any
+      # asset a Player could include. CI refuses instead of rewriting the game's files.
+      - name: Check that no developer debug token is committed
+        run: python3 -I game-build/tools/check_dev_token.py "game/$PROJECT" --report dev-token.json
 
       - name: Scan for build hooks that reference the plugin
         run: python3 -I game-build/tools/scan_build_hooks.py "game/$PROJECT" --report hooks.json
