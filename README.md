@@ -50,6 +50,12 @@ deploy job should consume this workflow's signed artifact rather than build its 
   16 added and 22 changed against `1.3.0-preview.1`, none removed. All 277 entries of the plugin's
   own `plugin-manifest.json` match it. No RC package is published yet, so the list has no package
   hash; the final 1.3.0 release gets a release list from its package.
+  `1.3.0-rc.6` is pinned to `luxodd/unity-plugin-development@f6dbb0e2` (tag `v1.3.0-rc.6`,
+  PR #18, 2026-11-28), the candidate Alex recommends for the final game rebuilds: 624 files, none
+  added or removed against rc.3, 12 changed (score reporting with separate level and session
+  scores, the Strategic Betting callback fix, self-check, template `index.html`, version, docs).
+  All 277 entries of its own `plugin-manifest.json` match. rc.4 and rc.5 get no list; no game
+  ships on them.
 - **Developer token.** `tools/check_dev_token.py` runs before the build and fails if any asset
   has a non-empty `DeveloperDebugToken` / `legacyDeveloperDebugToken`, or the checkout contains
   `UserSettings/LuxoddDeveloperSettings.json`. It matches the plugin's own pre-build guard but

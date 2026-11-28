@@ -349,3 +349,8 @@ def test_rc3_list_is_pinned_to_the_reviewed_commit():
     m = json.load(open(os.path.join(os.path.dirname(__file__), "..", "plugin-manifests/unity/1.3.0-rc.3.json")))
     assert m["channel"] == "preview" and m["source"]["commit"] == "df4e2980086bfc5c8113431d848ae5e4b6d80367"
     assert len(m["files"]) == 624
+
+def test_rc6_list_is_pinned_to_the_reviewed_commit():
+    m = json.load(open(os.path.join(os.path.dirname(__file__), "..", "plugin-manifests/unity/1.3.0-rc.6.json")))
+    assert m["channel"] == "preview" and m["source"]["commit"] == "f6dbb0e22318679728914383d02f24b06bde2de5"
+    assert len(m["files"]) == 624
